@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Student Portal</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: #1e293b; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        h1, h2 { text-align: center; color: #38bdf8; }
+        input, button { width: 100%; padding: 10px; margin: 8px 0; border-radius: 5px; border: 1px solid #475569; background: #334155; color: white; box-sizing: border-box; }
+        button { background: #0284c7; cursor: pointer; font-weight: bold; border: none; }
+        button:hover { background: #0369a1; }
+        ul { list-style: none; padding: 0; }
+        li { background: #334155; padding: 10px; margin-bottom: 8px; border-radius: 5px; display: flex; justify-content: space-between; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 College Student Portal</h1>
+        <form id="studentForm">
+            <input type="text" id="name" placeholder="Student Name" required>
+            <input type="text" id="rollNo" placeholder="Roll Number" required>
+            <input type="text" id="department" placeholder="Department (e.g., CSE, ECE)" required>
+            <button type="submit">Add Student</button>
+        </form>
+
+        <h2>📋 Enrolled Students</h2>
+        <ul id="studentList"></ul>
+    </div>
+
+    <script>
+        const form = document.getElementById('studentForm');
+        const studentList = document.getElementById('studentList');
+
+        // Fetch students from Node.js backend
+        async function fetchStudents() {
+            const res = await fetch('/api/students');
+            const students = await res.json();
+            studentList.innerHTML = students.map(s => 
+                `<li><strong>${s.name}</strong> (${s.rollNo}) - <em>${s.department}</em></li>`
+            ).join('');
+        }
+
+        // Add a student via POST request
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const studentData = {
+                name: document.getElementById('name').value,
+                rollNo: document.getElementById('rollNo').value,
+                department: document.getElementById('department').value
+            };
+
+            await fetch('/api/students', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(studentData)
+            });
+
+            form.reset();
+            fetchStudents();
+        });
+
+        fetchStudents();
+    </script>
+</body>
+</html>
